@@ -20,18 +20,20 @@
 <meta property="og:url" content="https://congklak.dafenka.com/">
 <meta property="og:title" content="Congklak · Dakon Sembilan">
 <meta property="og:description" content="Congklak 3D bergaya buku cerita: dakon sembilan lubang melawan komputer atau dua pemain, langsung di browser.">
-<meta property="og:image" content="https://congklak.dafenka.com/og-image.png">
+<meta property="og:image" content="https://congklak.dafenka.com/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Papan congklak kayu di atas tikar anyaman, dengan menu permainan di bawahnya.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/gaegu-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
+{ "imports": { "three": "/vendor/three@0.160.0/three.module.min.js" } }
 </script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="/vendor/three@0.160.0/three.module.min.js">
 <style>
+@font-face { font-family: 'Gaegu'; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/gaegu-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Gaegu'; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/gaegu-latin-700.woff2) format('woff2'); }
 :root {
   --ink: #3A2A20;
   --paper: #F3E3C0;
@@ -68,7 +70,9 @@ body {
 }
 #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#gl:focus-visible { outline: 4px dashed var(--ink); outline-offset: calc(-4px - var(--frame)); }
 #gl.can-pick { cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #ui { position: absolute; inset: calc(var(--frame) + 6px); pointer-events: none; }
 #ui [hidden] { display: none !important; }
@@ -119,6 +123,7 @@ button { font-family: var(--hand); color: var(--ink); }
   box-shadow: 2px 3px 0 var(--ink);
 }
 .icon-btn:active { transform: translate(1px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.icon-btn.ask, .btn.ask { background-color: #F2C969; background-image: none; }
 .icon-btn svg { width: 26px; height: 26px; overflow: visible; }
 .ink-stroke { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -254,6 +259,7 @@ button { font-family: var(--hand); color: var(--ink); }
 }
 .loading.done { opacity: 0; }
 .err { max-width: 420px; padding: 20px; text-align: center; font: 400 21px/1.2 var(--hand); }
+.err .btn { margin-top: 14px; }
 :root.short .title { width: min(330px, 46%); }
 :root.short .subtitle { font-size: 19px; }
 :root.short .menu-card { padding: 9px 14px 9px; gap: 6px; }
@@ -275,6 +281,10 @@ button { font-family: var(--hand); color: var(--ink); }
 :root.narrow .howto-grid figure { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; text-align: left; }
 :root.narrow .banner { min-width: 150px; padding: 0 30px; font-size: 22px; height: 46px; }
 :root.narrow .banner small { display: none; }
+/* a slim window has no room between the two button groups: the ribbon goes below them */
+:root.narrow .banner { top: 56px; }
+:root.narrow .move-note { top: 108px; white-space: normal; width: max-content; max-width: 92%; text-align: center; line-height: 1.15; }
+:root.narrow .toast { top: 108px; }
 :root.narrow .tag { min-width: 60px; padding: 4px 9px 5px 14px; }
 :root.narrow .tag b { font-size: 23px; }
 :root.narrow .tag span { font-size: 14px; }
@@ -314,8 +324,9 @@ button { font-family: var(--hand); color: var(--ink); }
 .badges-card { width: min(580px, 96%); }
 .badge-count { text-align: center; margin: -4px 0 12px; font: 400 18px/1.2 var(--hand); }
 .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
-.badge { margin: 0; text-align: center; opacity: 0.6; filter: grayscale(0.8); }
-.badge.on { opacity: 1; filter: none; }
+.badge { margin: 0; text-align: center; color: #5E4B3A; }
+.badge.on { color: var(--ink); }
+.badge:not(.on) svg { opacity: 0.6; filter: grayscale(0.8); }
 .badge svg { width: 64px; height: 64px; display: block; margin: 0 auto 2px; overflow: visible; }
 .badge figcaption b { display: block; font: 700 17px/1.1 var(--hand); }
 .badge figcaption span { display: block; font: 400 14px/1.15 var(--hand); }
@@ -355,7 +366,8 @@ button { font-family: var(--hand); color: var(--ink); }
   background: #FFF6E2; border: 2px solid var(--ink); border-radius: 12px 9px 13px 8px; box-shadow: 1px 2px 0 var(--ink);
 }
 .move-note.on { opacity: 1; transform: translate(-50%, 0); }
-:root.short .move-note { top: 50px; font-size: 16px; }
+:root.short:not(.narrow) .move-note { top: 50px; }
+:root.short .move-note { font-size: 16px; }
 .chip { white-space: pre; text-align: center; line-height: 1.15; }
 .coach { position: absolute; left: 0; top: 0; width: 46px; height: 46px; pointer-events: none; animation: coachtap 1.1s ease-in-out infinite; }
 .coach svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 3px 0 rgba(58, 42, 32, 0.5)); }
@@ -367,8 +379,9 @@ button { font-family: var(--hand); color: var(--ink); }
 </style>
 </head>
 <body>
-<div id="stage">
-  <canvas id="gl" tabindex="0" aria-label="Papan congklak tiga dimensi. Ketuk lubang di barismu untuk menabur."></canvas>
+<main id="stage">
+  <h1 class="sr">Congklak, dakon sembilan lubang</h1>
+  <canvas id="gl" tabindex="0" role="application" aria-label="Papan congklak. Ketuk lubang di barismu untuk menabur. Dengan papan ketik: panah kiri dan kanan memilih lubang, Enter menabur, I membacakan isi papan."></canvas>
   <div id="labels" aria-hidden="true"></div>
   <div id="ui">
     <div id="hud" hidden>
@@ -404,7 +417,8 @@ button { font-family: var(--hand); color: var(--ink); }
     </div>
 
     <div id="stamp" class="stamp" aria-hidden="true"></div>
-    <div id="toast" class="toast" role="status" aria-live="polite"><span>Lencana baru</span><b></b></div>
+    <div id="toast" class="toast" aria-hidden="true"><span>Lencana baru</span><b></b></div>
+    <div id="live" class="sr" role="status" aria-live="polite"></div>
 
     <section id="menu" class="screen" hidden>
       <div class="title-wrap">
@@ -457,7 +471,7 @@ button { font-family: var(--hand); color: var(--ink); }
       </div>
     </section>
 
-    <section id="howto" class="screen modal" hidden aria-labelledby="howtoTitle">
+    <section id="howto" class="screen modal" role="dialog" aria-modal="true" hidden aria-labelledby="howtoTitle">
       <div class="card howto-card">
         <h2 id="howtoTitle" style="margin:0 0 6px;font:700 34px/1 var(--hand);text-align:center">Cara Main</h2>
         <p class="lead">Ambil semua biji dari satu lubang di barismu, lalu taburkan satu per satu ke kanan, berputar berlawanan jarum jam. Lumbungmu ikut diisi, lumbung lawan dilewati.</p>
@@ -516,7 +530,7 @@ button { font-family: var(--hand); color: var(--ink); }
       </div>
     </section>
 
-    <section id="badges" class="screen modal" hidden aria-labelledby="badgesTitle">
+    <section id="badges" class="screen modal" role="dialog" aria-modal="true" hidden aria-labelledby="badgesTitle">
       <div class="card panel badges-card">
         <h2 id="badgesTitle">Lencana</h2>
         <p class="badge-count" id="badgeCount"></p>
@@ -525,7 +539,7 @@ button { font-family: var(--hand); color: var(--ink); }
       </div>
     </section>
 
-    <section id="settings" class="screen modal" hidden aria-labelledby="setTitle">
+    <section id="settings" class="screen modal" role="dialog" aria-modal="true" hidden aria-labelledby="setTitle">
       <div class="card panel">
         <h2 id="setTitle">Pengaturan</h2>
         <div class="setting"><span>Suara</span><button class="toggle" role="switch" id="tSound" aria-checked="true" aria-label="Suara"></button></div>
@@ -546,7 +560,7 @@ button { font-family: var(--hand); color: var(--ink); }
       </div>
     </section>
 
-    <section id="pause" class="screen modal" hidden aria-labelledby="pauseTitle">
+    <section id="pause" class="screen modal" role="dialog" aria-modal="true" hidden aria-labelledby="pauseTitle">
       <div class="card panel">
         <h2 id="pauseTitle">Jeda</h2>
         <div class="setting"><span>Suara</span><button class="toggle" role="switch" id="pSound" aria-checked="true" aria-label="Suara"></button></div>
@@ -571,7 +585,7 @@ button { font-family: var(--hand); color: var(--ink); }
       </div>
     </section>
 
-    <section id="over" class="screen modal" hidden aria-labelledby="overTitle">
+    <section id="over" class="screen modal" role="dialog" aria-modal="true" hidden aria-labelledby="overTitle" aria-describedby="overScore overNote">
       <div class="card panel over-card">
         <h2 id="overTitle">Kamu menang!</h2>
         <div class="score" id="overScore"></div>
@@ -584,10 +598,25 @@ button { font-family: var(--hand); color: var(--ink); }
     </section>
   </div>
   <div class="page-turn" id="pageTurn" aria-hidden="true"><svg viewBox="0 0 120 80"><ellipse cx="60" cy="40" rx="34" ry="22" fill="#fbf2df" stroke="#3A2A20" stroke-width="3"/><path d="M30 40 h60" stroke="#3A2A20" stroke-width="3" stroke-linecap="round"/><path d="M38 35 v10 M46 35 v10 M54 35 v10 M62 35 v10 M70 35 v10 M78 35 v10" stroke="#3A2A20" stroke-width="2"/></svg></div>
-  <div class="loading" id="loading">melukis papan…</div>
-</div>
+  <div class="loading" id="loading" role="status">melukis papan…</div>
+</main>
 
-<script type="module">
+<script>
+// kalau papannya gagal dimuat, katakan dan tawarkan muat ulang; jangan diam di "melukis papan…"
+(function () {
+  function gagal(pesan) {
+    var l = document.getElementById('loading');
+    if (!l || l.classList.contains('done') || l.querySelector('.err')) return;
+    l.style.pointerEvents = 'auto';
+    l.innerHTML = '<div class="card err"><div></div><button class="btn" type="button">Muat ulang</button></div>';
+    l.querySelector('.err div').textContent = pesan;
+    l.querySelector('button').addEventListener('click', function () { location.reload(); });
+  }
+  window.papanGagal = gagal;
+  setTimeout(function () { gagal('Papannya lama sekali dimuat. Koneksinya mungkin sedang lambat.'); }, 30000);
+})();
+</script>
+<script type="module" onerror="papanGagal('Papannya gagal dimuat. Periksa koneksimu, lalu coba lagi.')">
 import * as THREE from 'three';
 
 // ════════════════════════════════════════════════════════════════════
@@ -1085,6 +1114,7 @@ const Sound = (() => {
   }
   return {
     unlock: ensure,
+    hush(on) { if (!ctx) return; (on ? ctx.suspend() : ctx.resume()).catch(() => {}); }, // hidden tab: no wind, no music
     setEnabled(on) { if (ctx && master) master.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.06); },
     tok(store = false, pan = 0) {
       if (!ok()) return;
@@ -2799,7 +2829,7 @@ function renderBadges() {
   document.getElementById('badgeCount').textContent = `${got} dari ${BADGES.length} lencana terkumpul`;
   document.getElementById('badgeGrid').innerHTML = BADGES.map((b) => {
     const on = !!badgeState[b.id];
-    return `<figure class="badge${on ? ' on' : ''}">${badgeSVG(b, on)}<figcaption><b>${b.name}</b><span>${b.desc}</span></figcaption></figure>`;
+    return `<figure class="badge${on ? ' on' : ''}">${badgeSVG(b, on)}<figcaption><b>${b.name}</b><span>${b.desc}</span><span class="sr">${on ? 'Sudah kamu dapat.' : 'Belum kamu dapat.'}</span></figcaption></figure>`;
   }).join('');
 }
 function unlockBadge(id) {
@@ -2808,7 +2838,7 @@ function unlockBadge(id) {
   if (!b) return;
   badgeState[id] = Date.now();
   Persist.set('badges', { ...badgeState });
-  Toast.push(b.name); Sound.badge(); Haptic.tap([12, 30, 12]);
+  Toast.push(b.name); say(`Lencana baru: ${b.name}.`); Sound.badge(); Haptic.tap([12, 30, 12]);
   renderBadges();
 }
 function checkEndBadges(s, w) {
@@ -2884,7 +2914,6 @@ function wirePremium() {
   document.getElementById('btnBadgesClose').addEventListener('click', () => closeModal('badges'));
   const bm = document.getElementById('badges');
   bm.addEventListener('click', (e) => { if (e.target === bm) closeModal('badges'); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bm.hidden) closeModal('badges'); });
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -2937,6 +2966,22 @@ const Exp = (() => {
     if (i.ended) bits.push('permainan selesai');
     return `${n} biji \u2192 +${i.gain}` + (bits.length ? `\n${bits.join(', ')}` : '');
   }
+  function spoken(h) { // the same preview, in words
+    const n = visCount[h], i = settings.preview && G.state ? predict(h) : null;
+    let t = `Lubang ${h < 9 ? h + 1 : h - 9}, ${n} biji`;
+    if (i) {
+      t += `. Lumbung bertambah ${i.gain}`;
+      if (i.relays) t += `, estafet ${i.relays} kali`;
+      if (i.cap) t += `, menembak ${i.cap} biji`;
+      if (i.extra) t += ', lalu jalan lagi';
+      if (i.ended) t += ', permainan selesai';
+    }
+    return t + '.';
+  }
+  function boardText() {
+    const p = G.state.pits, me = G.mode === 'pvp' ? G.state.turn : 0, row = (w) => Array.from({ length: 9 }, (_, k) => p[(w ? 10 : 0) + k]).join(', ');
+    return `Baris ${G.names[me]}, lubang 1 sampai 9: ${row(me)}. Baris ${G.names[1 - me]}: ${row(1 - me)}. Lumbung ${G.names[0]} ${p[9]}, lumbung ${G.names[1]} ${p[19]}.`;
+  }
   function bestHole(preferExtra) {
     const s = G.state;
     if (!s) return -1;
@@ -2966,12 +3011,15 @@ const Exp = (() => {
     const p = before.turn, st = Logic.STORE[p];
     let relays = 0, cap = 0, extra = false;
     for (const e of res.events) { if (e.type === 'RelayStarted') relays++; else if (e.type === 'CaptureResolved') cap = e.total; else if (e.type === 'ExtraTurn') extra = true; }
+    const gain = G.state.pits[st] - before.pits[st];
     if (G.mode === 'bot' && p === 1 && !G.state.over) {
-      const bits = [`+${G.state.pits[st] - before.pits[st]} ke lumbung`];
+      const bits = [`+${gain} ke lumbung`];
       if (relays) bits.push(`estafet \u00d7${relays}`);
       if (cap) bits.push(`tembak ${cap}`);
       if (extra) bits.push('jalan lagi');
       note(`${G.names[1]}: ${bits.join(', ')}`);
+    } else if (!G.state.over) {
+      say(`${G.names[p]}: lumbung bertambah ${gain}${relays ? `, estafet ${relays} kali` : ''}${cap ? `, menembak ${cap} biji` : ''}${extra ? ', jalan lagi' : ''}. Lumbung ${G.state.pits[9]} lawan ${G.state.pits[19]}.`);
     }
     const human = G.mode === 'pvp' || p === 0; // first-time lessons, told by the bird
     if (human && relays && !tips.relay) { tips.relay = true; saveTips(); birdSay('Biji terakhir jatuh di lubang berisi, jadi diambil lagi dan terus ditabur. Itu estafet!', 4.4); }
@@ -3042,6 +3090,7 @@ const Exp = (() => {
     if (!validSave(sv)) { refreshResume(); return; }
     cancelAll(); closeModals(); showGameUI();
     Hands.mover = -1; Petals.stop(); Stamp.hide();
+    canvasEl.focus({ preventScroll: true }); G.moves = 1;
     G.mode = sv.mode; G.level = LEVEL_NAMES[sv.level] ? sv.level : settings.level;
     G.names = G.mode === 'bot' ? ['Kamu', RIVALS[G.level]] : ['Pemain 1', 'Pemain 2'];
     G.state = { pits: sv.pits.slice(), turn: sv.turn, over: false, winner: null };
@@ -3066,15 +3115,17 @@ const Exp = (() => {
     hintBtn.addEventListener('click', hint);
     document.getElementById('btnContinue').addEventListener('click', () => pageTurn(resume));
     for (const id of ['tPrev', 'pPrev']) { const el = document.getElementById(id); if (el) el.addEventListener('click', () => { settings.preview = !settings.preview; saveSettings(); sync(); Sound.swish(); }); }
-    document.addEventListener('visibilitychange', () => { if (document.hidden && G.phase !== 'menu' && G.phase !== 'over' && !paused) setPaused(true); });
+    document.addEventListener('visibilitychange', () => { Sound.hush(document.hidden); if (document.hidden && G.phase !== 'menu' && G.phase !== 'over' && !paused) setPaused(true); });
     document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || modalOpen()) return; // Ctrl+U and Ctrl+H belong to the browser
       const k = (e.key || '').toLowerCase();
       if (k === 'u') undo(); else if (k === 'h') hint(); else if (k === 'f') fastForward();
+      else if (k === 'i' && G.state) say(boardText(), true);
     });
   }
   function frame(dt, now) {
-    const anim = G.phase === 'anim';
-    if (ffBtn.hidden === anim) ffBtn.hidden = !anim;
+    const anim = G.phase === 'anim', act = document.activeElement;
+    if (ffBtn.hidden === anim) { ffBtn.hidden = !anim; if (!anim && act === ffBtn) canvasEl.focus({ preventScroll: true }); } // never leave the keyboard on a button that is gone
     if (!anim && ffBtn.classList.contains('on')) ffBtn.classList.remove('on');
     const hn = humanTurnNow(), key = `${G.mode}|${hn}|${G.history ? G.history.length : 0}`;
     if (key !== btnKey) {
@@ -3082,6 +3133,7 @@ const Exp = (() => {
       undoBtn.hidden = G.mode !== 'bot';
       undoBtn.disabled = !(hn && G.history && G.history.length >= 2);
       hintBtn.disabled = !hn;
+      if ((act === undoBtn || act === hintBtn) && (act.disabled || act.hidden)) canvasEl.focus({ preventScroll: true });
     }
     if (G.phase === 'menu' && coachHole >= 0) hideCoach();
     if (coachHole >= 0) {
@@ -3108,7 +3160,7 @@ const Exp = (() => {
       }
     }
   }
-  return { get maxDpr() { return Q.maxDpr; }, previewText, fastForward, moveStarted, moveDone, turnStarted, refreshResume, wire, sync, frame, undo, hint };
+  return { get maxDpr() { return Q.maxDpr; }, previewText, spoken, note, fastForward, moveStarted, moveDone, turnStarted, refreshResume, wire, sync, frame, undo, hint };
 })();
 
 // ════════════════════════════════════════════════════════════════════
@@ -3446,10 +3498,10 @@ function startMatch(mode, first) {
   G.names = mode === 'bot' ? ['Kamu', RIVALS[settings.level] || 'Lawan'] : ['Pemain 1', 'Pemain 2'];
   const f = first === 0 || first === 1 ? first : Math.random() < 0.5 ? 0 : 1;
   Hands.mover = -1; Gold.pick(); Petals.stop(); Stamp.hide();
-  G.state = Logic.initial(f); G.phase = 'intro'; G.thinking = null; G.saidFat = false; G.clinched = false; G.history = []; G.ff = false; G.hover = -1; G.pressing = false;
+  G.state = Logic.initial(f); G.phase = 'intro'; G.moves = 0; G.thinking = null; G.saidFat = false; G.clinched = false; G.history = []; G.ff = false; G.hover = -1; G.pressing = false;
   paused = false; bloomT = -1; post.uniforms.uBloom.value = 0; rig.leanGoal.set(0, 0, 0);
   Bird.sleep(false);
-  closeModals(); showGameUI();
+  closeModals(); showGameUI(); canvasEl.focus({ preventScroll: true });
   rig.mode = 'game';
   setSide(mode === 'pvp' ? f : 0);
   tagEls.forEach((t, p) => { t.querySelector('span').textContent = G.names[p]; });
@@ -3490,7 +3542,7 @@ function doMove(hole) {
   const before = G.state;
   if (!before || before.over || !Logic.legalMoves(before).includes(hole)) return;
   const res = Logic.applyMove(before, hole, true);
-  G.state = res.state; G.phase = 'anim'; G.hover = -1;
+  G.state = res.state; G.phase = 'anim'; G.hover = -1; G.moves = (G.moves || 0) + 1;
   G.ff = false; Exp.moveStarted(before, hole, res);
   run(async () => {
     await playEvents(res.events);
@@ -3532,23 +3584,21 @@ function finishGame() {
   else note = `Pemain 1 menang ${stats.pvp.p1} kali, Pemain 2 menang ${stats.pvp.p2} kali, seri ${stats.pvp.d} kali.`;
   if (w !== -1) note += ' Yang kalah jalan duluan di ronde berikutnya.';
   $('overNote').textContent = note;
-  openModal('over');
+  openModal('over', $('btnAgain'));
 }
 function goMenu() {
   cancelAll();
   G.phase = 'menu'; G.thinking = null; G.state = null; G.hover = -1; paused = false; Hands.mover = -1; Petals.stop(); Stamp.hide();
   bloomT = -1; post.uniforms.uBloom.value = 0; rig.leanGoal.set(0, 0, 0);
-  closeModals(); showMenuUI(); updateRecord();
+  closeModals(); showMenuUI(); updateRecord(); menuStart().focus({ preventScroll: true });
   rig.mode = 'menu';
   Bird.sleep(false);
   run(async () => { await introShells(); arcShells(); });
 }
 function setPaused(on) {
-  if (G.phase === 'menu' || (on && G.phase === 'over')) return;
+  if (G.phase === 'menu' || (on && G.phase === 'over') || paused === on) return;
   paused = on;
-  $('pause').hidden = !on;
-  Sound.swish();
-  if (on) { const b = $('btnResume'); b.focus({ preventScroll: true }); }
+  if (on) openModal('pause', $('btnResume')); else closeModal('pause');
 }
 function wakeBird() {
   G.idleSince = clock;
@@ -3584,9 +3634,41 @@ function screenXOf(slot) { return toScreen(slotWorld(slot, 0))[0]; }
 // 22 · UI WIRING
 // ════════════════════════════════════════════════════════════════════
 const MODALS = ['howto', 'settings', 'pause', 'over', 'badges'];
-function openModal(id) { $(id).hidden = false; Sound.swish(); const b = $(id).querySelector('button'); if (b) b.focus({ preventScroll: true }); }
-function closeModal(id) { $(id).hidden = true; Sound.swish(); }
-function closeModals() { for (const m of MODALS) $(m).hidden = true; }
+const liveEl = $('live');
+let liveTimer = 0, liveQ = [], modalBack = null; // modalBack: where the keyboard was before the dialog opened
+function say(text, only) { // for screen readers; messages that arrive together are read together, unless only the newest matters
+  if (only) liveQ = [];
+  liveQ.push(text); clearTimeout(liveTimer); liveEl.textContent = '';
+  liveTimer = setTimeout(() => { liveEl.textContent = liveQ.join(' '); liveQ = []; }, 80);
+}
+const modalOpen = () => MODALS.some((m) => !$(m).hidden);
+const menuStart = () => ($('resumeRow').hidden ? $('btnBot') : $('btnContinue'));
+function syncModal() { const on = modalOpen(); for (const id of ['gl', 'hud', 'menu']) $(id).inert = on; } // Tab and screen readers stay inside the dialog
+function openModal(id, first) {
+  if (!modalOpen()) { const a = document.activeElement; modalBack = a && a !== document.body ? a : null; }
+  $(id).hidden = false; syncModal(); Sound.swish();
+  const b = first || $(id).querySelector('button'); if (b) b.focus({ preventScroll: true });
+}
+function closeModal(id) {
+  $(id).hidden = true; syncModal(); Sound.swish();
+  if (modalOpen()) return;
+  const ok = (el) => { if (!el || !el.isConnected || el.disabled || !el.getClientRects().length) return false; el.focus({ preventScroll: true }); return document.activeElement === el; };
+  if (!ok(modalBack)) ok(G.phase === 'menu' ? menuStart() : canvasEl);
+  modalBack = null;
+}
+function closeModals() { for (const m of MODALS) $(m).hidden = true; syncModal(); modalBack = null; }
+// one stray tap must not wipe a running game: the first tap asks, a second one within 3.5 seconds does it
+function askTwice(btn, ask, run) {
+  const label = btn.getAttribute('aria-label'), text = btn.textContent;
+  let t = 0;
+  const off = () => { clearTimeout(t); t = 0; btn.classList.remove('ask'); if (label) btn.setAttribute('aria-label', label); else btn.textContent = text; };
+  btn.addEventListener('click', () => {
+    if (t || !G.moves || !G.state || G.state.over) { off(); run(); return; }
+    btn.classList.add('ask'); Sound.swish();
+    if (label) { btn.setAttribute('aria-label', ask); Exp.note(ask, 3400); } else { btn.textContent = ask; say(ask + '.', true); }
+    t = setTimeout(off, 3500);
+  });
+}
 function showMenuUI() { $('menu').hidden = false; $('hud').hidden = true; requestAnimationFrame(measureBands); }
 function showGameUI() { $('menu').hidden = true; $('hud').hidden = false; requestAnimationFrame(measureBands); }
 function updateRecord() { const r = stats[settings.level]; $('record').textContent = `Rekor melawan ${RIVALS[settings.level]} (${LEVEL_NAMES[settings.level]}): ${r.w} menang, ${r.l} kalah, ${r.d} seri`; Exp.refreshResume(); }
@@ -3621,8 +3703,8 @@ function wireUI() {
   for (const id of ['howto', 'settings']) $(id).addEventListener('click', (e) => { if (e.target === $(id)) closeModal(id); });
   $('btnPause').addEventListener('click', () => setPaused(true));
   $('btnResume').addEventListener('click', () => setPaused(false));
-  $('btnRestart').addEventListener('click', () => startMatch(G.mode));
-  $('btnPauseRestart').addEventListener('click', () => startMatch(G.mode));
+  askTwice($('btnRestart'), 'Ketuk lagi untuk mengulang dari awal', () => startMatch(G.mode));
+  askTwice($('btnPauseRestart'), 'Ketuk lagi untuk mengulang', () => startMatch(G.mode));
   $('btnPauseMenu').addEventListener('click', () => pageTurn(goMenu));
   $('btnAgain').addEventListener('click', () => startMatch(G.mode, G.nextFirst));
   $('btnOverMenu').addEventListener('click', () => pageTurn(goMenu));
@@ -3630,8 +3712,7 @@ function wireUI() {
   document.addEventListener('keydown', (e) => {
     Sound.unlock();
     if (e.key !== 'Escape') return;
-    if (!$('howto').hidden) { closeModal('howto'); return; }
-    if (!$('settings').hidden) { closeModal('settings'); return; }
+    for (const id of ['howto', 'settings', 'badges']) if (!$(id).hidden) { closeModal(id); return; }
     if (G.phase !== 'menu' && $('over').hidden) setPaused(!paused);
   });
   canvasEl.addEventListener('pointerdown', (e) => {
@@ -3662,8 +3743,8 @@ function wireUI() {
     if (!L.length) return;
     const ord = L.slice().sort((a, b) => screenXOf(a) - screenXOf(b));
     let i = ord.indexOf(G.hover);
-    if (e.key === 'ArrowRight') { setHover(ord[(i + 1) % ord.length]); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { setHover(ord[i <= 0 ? ord.length - 1 : i - 1]); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { setHover(ord[(i + 1) % ord.length]); say(Exp.spoken(G.hover), true); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { setHover(ord[i <= 0 ? ord.length - 1 : i - 1]); say(Exp.spoken(G.hover), true); e.preventDefault(); }
     else if ((e.key === 'Enter' || e.key === ' ') && G.hover >= 0) { humanMove(G.hover); e.preventDefault(); }
   });
 }
@@ -3810,9 +3891,11 @@ function frame(now) {
   }
 }
 function boot() {
-  const st = Logic.selfTest();
-  console.log(`%c[congklak] self-test ${st.passed}/${st.total} lulus`, 'color:#6E4525;font-weight:bold');
-  if (st.failures.length) console.warn('[congklak] self-test gagal: ' + st.failures.join(', '));
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]debug/.test(location.search)) { // for development only, players don't need it
+    const st = Logic.selfTest();
+    console.log(`%c[congklak] self-test ${st.passed}/${st.total} lulus`, 'color:#6E4525;font-weight:bold');
+    if (st.failures.length) console.warn('[congklak] self-test gagal: ' + st.failures.join(', '));
+  }
   const root = document.documentElement;
   root.style.setProperty('--paper-tex', `url(${paperDataURL()})`);
   root.style.setProperty('--wood-tex', `url(${woodDataURL()})`);
@@ -3834,7 +3917,7 @@ function boot() {
     const loadState = (pits, turn, mode = 'bot') => { // test hook: logic + visuals from a given position (sum must be 162)
       cancelAll(); closeModals(); showGameUI();
       G.mode = mode; G.names = mode === 'bot' ? ['Kamu', RIVALS[settings.level] || 'Lawan'] : ['Pemain 1', 'Pemain 2'];
-      G.state = { pits: pits.slice(), turn, over: false, winner: null }; G.thinking = null; hand.active = false;
+      G.state = { pits: pits.slice(), turn, over: false, winner: null }; G.moves = 1; G.thinking = null; hand.active = false;
       for (let i = 0; i < 20; i++) slotShells[i] = [];
       let id = 0;
       for (let i = 0; i < 20; i++) for (let k = 0; k < pits[i]; k++) placeAt(shells[id++], i);

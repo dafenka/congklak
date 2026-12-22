@@ -1,0 +1,6 @@
+# dikembalikan dari assets-src/ oleh scripts/restore-assets.mjs
+public/favicon.ico
+public/icons/
+public/og-image.jpg
+public/fonts/*.woff2
+node_modules/
